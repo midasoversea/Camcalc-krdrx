@@ -105,7 +105,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.46f)
+                .weight(0.58f)
         ) {
             CameraViewport(
                 isProcessing = isScanning,
@@ -117,7 +117,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.54f)
+                .weight(0.42f)
                 .background(DarkBg)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
@@ -406,10 +406,10 @@ fun CameraViewport(
             if (w <= 0f || h <= 0f) {
                 RectF(0f, 0f, 1f, 1f)
             } else {
-                val boxW = w * 0.84f
-                val boxH = h * 0.56f
+                val boxW = w * 0.90f
+                val boxH = h * 0.72f
                 val left = (w - boxW) / 2f
-                val top = (h - boxH) * 0.32f
+                val top = (h - boxH) * 0.22f
                 RectF(left, top, left + boxW, top + boxH)
             }
         }

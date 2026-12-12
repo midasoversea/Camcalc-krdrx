@@ -1,7 +1,11 @@
 package com.krdrx.camcalc.util
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.RectF
 import androidx.camera.core.ImageProxy
 import kotlin.math.max
@@ -63,6 +67,39 @@ object BitmapCropper {
             uprightBitmap.recycle()
         }
 
-        return cropped
+        val enhanced = enhanceContrastForOcr(cropped)
+        if (enhanced != cropped) {
+            cropped.recycle()
+        }
+
+        return enhanced
+    }
+
+    /**
+     * Mengubah citra menjadi skala abu-abu dengan peningkatan kontras
+     * agar tulisan tangan di atas kertas bayangan lebih tegas dibaca ML Kit.
+     */
+    private fun enhanceContrastForOcr(src: Bitmap): Bitmap {
+        val result = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        val paint = Paint()
+
+        val contrast = 1.45f
+        val translate = (-0.5f * contrast + 0.5f) * 255f
+
+        val grayscale = ColorMatrix().apply { setSaturation(0f) }
+        val contrastMatrix = ColorMatrix(
+            floatArrayOf(
+                contrast, 0f, 0f, 0f, translate,
+                0f, contrast, 0f, 0f, translate,
+                0f, 0f, contrast, 0f, translate,
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
+        grayscale.postConcat(contrastMatrix)
+
+        paint.colorFilter = ColorMatrixColorFilter(grayscale)
+        canvas.drawBitmap(src, 0f, 0f, paint)
+        return result
     }
 }
