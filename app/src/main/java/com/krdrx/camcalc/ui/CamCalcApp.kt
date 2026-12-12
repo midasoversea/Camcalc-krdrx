@@ -13,7 +13,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
-import androidx.camera.core.CameraSelector
+import androidx.camera.core.FocusMeteringAction
+import androidx.camera.core.Camera
+import androidx.camera.core.FocusMeteringActionSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
@@ -24,6 +26,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -45,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -415,10 +419,21 @@ fun CameraViewport(
         }
     }
 
+    var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .onSizeChanged { containerSize = it }
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    val pv = previewViewRef ?: return@detectTapGestures
+                    val cam = camera ?: return@detectTapGestures
+                    val point = pv.meteringPointFactory.createPoint(offset.x, offset.y)
+                    val action = FocusMeteringAction.Builder(point).build()
+                    cam.cameraControl.startFocusAndMetering(action)
+                }
+            }
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -450,6 +465,7 @@ fun CameraViewport(
                     }
                 }, ContextCompat.getMainExecutor(ctx))
 
+                previewViewRef = previewView
                 previewView
             }
         )
