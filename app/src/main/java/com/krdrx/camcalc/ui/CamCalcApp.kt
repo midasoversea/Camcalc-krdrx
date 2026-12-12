@@ -13,9 +13,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
+import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
-import androidx.camera.core.Camera
-import androidx.camera.core.FocusMeteringActionSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
@@ -105,7 +104,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
             .fillMaxSize()
             .background(DarkBg)
     ) {
-        // Bagian Atas (46% layar): Kamera + Kotak Pemandu
+        // Bagian Atas (58% layar): Kamera + Kotak Pemandu Besar
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -117,15 +116,14 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
             )
         }
 
-        // Bagian Bawah (54% layar): Sticky Total + Daftar Menurun (TallyList)
+        // Bagian Bawah (42% layar): Sticky Total + Daftar Menurun (TallyList)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(0.42f)
                 .background(DarkBg)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            // Header Total & Aksi Cepat
             Surface(
                 color = CardSurface,
                 shape = RoundedCornerShape(14.dp),
@@ -136,7 +134,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -151,7 +149,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
                         Text(
                             text = formatIdrNumber(total),
                             color = Color.White,
-                            fontSize = 26.sp,
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.ExtraBold,
                             fontFamily = FontFamily.Monospace
                         )
@@ -169,27 +167,26 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
                                 Toast.makeText(context, "Hasil disalin ke clipboard", Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(38.dp)
                                 .background(DarkBg, CircleShape)
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Salin", tint = TealPrimary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Salin", tint = TealPrimary, modifier = Modifier.size(18.dp))
                         }
 
                         IconButton(
                             onClick = { vm.clearAll() },
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(38.dp)
                                 .background(DarkBg, CircleShape)
                         ) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Hapus Semua", tint = Color(0xFFEF5350), modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Hapus Semua", tint = Color(0xFFEF5350), modifier = Modifier.size(18.dp))
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Input Manual ala Chat (Daftar Menurun)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -198,7 +195,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
                 OutlinedTextField(
                     value = manualInput,
                     onValueChange = { manualInput = it },
-                    placeholder = { Text("Tambah manual (misal: 15000 kopi atau -5000)", fontSize = 13.sp, color = Color.Gray) },
+                    placeholder = { Text("Tambah manual (misal: 15000 kopi atau -5000)", fontSize = 12.sp, color = Color.Gray) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = TealPrimary,
@@ -222,25 +219,24 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
                         manualInput = ""
                     },
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(46.dp)
                         .background(TealPrimary, RoundedCornerShape(10.dp))
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = "Tambah", tint = Color.Black)
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Daftar Menurun + Running Total per Baris
             if (items.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Arahkan kotak hijau ke daftar angka lalu tekan tombol kamera",
+                        text = "Ketuk layar kamera untuk fokus, lalu tekan tombol pindai",
                         color = Color.Gray,
-                        fontSize = 13.sp
+                        fontSize = 12.sp
                     )
                 }
             } else {
@@ -260,7 +256,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
                                 .fillMaxWidth()
                                 .background(CardSurface, RoundedCornerShape(10.dp))
                                 .clickable { editingItem = item }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -268,14 +264,14 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
                                 Text(
                                     text = item.label,
                                     color = Color(0xFF9BA6B2),
-                                    fontSize = 12.sp,
+                                    fontSize = 11.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = formatIdrNumber(item.value),
                                     color = if (item.value < 0) Color(0xFFEF5350) else Color.White,
-                                    fontSize = 16.sp,
+                                    fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = FontFamily.Monospace
                                 )
@@ -292,7 +288,7 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
 
                             IconButton(
                                 onClick = { vm.removeItem(item.id) },
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.size(30.dp)
                             ) {
                                 Icon(
                                     Icons.Rounded.Close,
@@ -308,7 +304,6 @@ fun CamCalcApp(vm: ScannerViewModel = viewModel()) {
         }
     }
 
-    // Dialog Koreksi Angka Jika Hasil OCR Meleset
     editingItem?.let { item ->
         var editValText by remember(item) { mutableStateOf(item.value.toBigDecimal().stripTrailingZeros().toPlainString()) }
         AlertDialog(
@@ -392,6 +387,7 @@ fun CameraViewport(
     var camera by remember { mutableStateOf<Camera?>(null) }
     var isTorchOn by remember { mutableStateOf(false) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
+    var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
 
     val imageCapture = remember {
         ImageCapture.Builder()
@@ -418,8 +414,6 @@ fun CameraViewport(
             }
         }
     }
-
-    var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
 
     Box(
         modifier = Modifier
@@ -498,7 +492,6 @@ fun CameraViewport(
             }
         }
 
-        // Kontrol Kamera (Flash & Shutter)
         Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
